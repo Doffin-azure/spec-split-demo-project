@@ -9,8 +9,7 @@ if [[ ! -d ".venv" ]]; then
 fi
 source .venv/bin/activate
 
-LLAMA_ROOT_DEFAULT="$(cd "$ROOT/../llama.cpp" && pwd)"
-LLAMA_ROOT="${LLAMA_ROOT:-$LLAMA_ROOT_DEFAULT}"
+LLAMA_ROOT="${LLAMA_ROOT:-$ROOT/../llama.cpp}"
 DRAFT_NATIVE_BIN="${DRAFT_NATIVE_BIN:-$LLAMA_ROOT/build/bin/llama-spec-split-draft}"
 VERIFY_NATIVE_BIN="${VERIFY_NATIVE_BIN:-$LLAMA_ROOT/build/bin/llama-spec-split-verify}"
 

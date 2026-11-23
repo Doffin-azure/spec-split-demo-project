@@ -1,130 +1,56 @@
-# Spec Split Demo (File Bus)
+# Two-Process Speculative Decoding Demo
 
-This demo shows how to separate speculative drafting and verification into two independent processes.
+Run two real GGUF models on one computer. A draft worker proposes token IDs, and a target worker verifies them, writes the accepted output, and provides the token that advances generation. The workers exchange proposals and decisions through files in `shared/`.
 
-- `draft_side.py` proposes draft tokens and writes `proposal.json`.
-- `verify_side.py` reads proposal, verifies it, appends accepted output to `document.md`, and writes `decision.json`.
+## Run the demo
 
-Communication is done through shared files:
+Use Linux or WSL with Bash, Git, CMake, a C++ compiler, and Python 3 with `venv`. Run all commands from the root of this demo repository.
 
-- `shared/state.json`
-- `shared/config.json`
-- `shared/proposal.json`
-- `shared/decision.json`
-- `shared/document.md`
-
-## Modes
-
-### 1) `toy` mode (protocol-only)
-
-- no model inference
-- deterministic target stream
-- used to validate round protocol quickly
+Build the two workers from the [llama.cpp split example](https://github.com/Doffin-azure/llama-split-speculative.cpp/tree/c62f321b266b17bfd85b0080a02593f19f5380a7/examples/spec-split-verify):
 
 ```bash
-cd /Users/user/Code/Project/spec-split-demo-project
-./setup_env.sh
-./run_demo.sh
-tail -f shared/verify.log
-tail -f shared/draft.log
-./clean_demo.sh
+git clone --branch feat/split-spec-timing-record \
+  https://github.com/Doffin-azure/llama-split-speculative.cpp.git ../llama.cpp
+cmake -S ../llama.cpp -B ../llama.cpp/build -DCMAKE_BUILD_TYPE=Release \
+  -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF \
+  -DLLAMA_BUILD_SERVER=OFF -DLLAMA_OPENSSL=OFF
+cmake --build ../llama.cpp/build --parallel 4 \
+  --target llama-spec-split-draft llama-spec-split-verify
 ```
 
-### 2) `model` mode (real dual-model test)
-
-- draft side calls `DRAFT_ENDPOINT/completion`
-- verify side calls `VERIFY_ENDPOINT/completion`
-- verifier applies token-id `sample_and_accept_n` semantics:
-  - compare sampled token against draft token id position-by-position
-  - stop at first mismatch
-  - if full draft matched, sample one extra token
-- model-mode exchange payload includes `draft_token_ids` and `result_token_ids`
+Use tokenizer-compatible GGUFs. The example uses Llama 3.2 Instruct 1B as the draft model and 3B as the target, both quantized to Q4_K_M. Replace the two model paths with your own:
 
 ```bash
-cd /Users/user/Code/Project/spec-split-demo-project
-./setup_env.sh
-./run_model_demo.sh
-tail -f shared/verify_server.log
-tail -f shared/draft_server.log
-tail -f shared/verify.log
-tail -f shared/draft.log
-./clean_demo.sh
+DRAFT_MODEL=/path/to/Llama-3.2-1B-Instruct-Q4_K_M.gguf \
+VERIFY_MODEL=/path/to/Llama-3.2-3B-Instruct-Q4_K_M.gguf \
+PROMPT='For large language models, speculative decoding speeds up token generation by' \
+MAX_OUTPUT_TOKENS=64 \
+bash run_model_demo_native_full.sh
 ```
 
-### 3) `model-native-verify` mode (closer to llama.cpp core path)
-
-- draft side uses `llama-server` (`/completion`)
-- verify side uses native binary `llama-spec-split-verify`
-- verify binary executes local `llama_decode + common_sampler_sample_and_accept_n`
+The launcher returns after starting both workers. Watch the verification rounds until the log reports `target stream fully emitted`, then press Ctrl+C to exit `tail`:
 
 ```bash
-cd /Users/user/Code/Project/spec-split-demo-project
-./run_model_demo_native.sh
 tail -f shared/verify_native.log
-tail -f shared/draft.log
-./clean_demo.sh
 ```
-
-### 4) `model-native-full` mode (draft + verify both native)
-
-- draft side: native binary `llama-spec-split-draft`
-- verify side: native binary `llama-spec-split-verify`
-- both sides hold persistent local contexts and communicate only through shared protocol files
 
 ```bash
-cd /Users/user/Code/Project/spec-split-demo-project
-./run_model_demo_native_full.sh
-tail -f shared/verify_native.log
-tail -f shared/draft_native.log
-./clean_demo.sh
+cat shared/document.md
+python3 -c 'import json; s = json.load(open("shared/state.json")); print("done:", s["done"], "committed tokens:", s["accepted_pos"])'
+bash clean_demo.sh
 ```
 
-In this mode, draft-side rollback is done with `llama_memory_seq_rm(...)` against unconfirmed speculative tail tokens before the next round proposal.
+Each verifier log line reports how many tokens the draft proposed and how many the target accepted. `shared/decision.json` contains the latest verification decision.
 
-## Experiment Records
+### Recorded run
 
-- Timing experiment record: `EXPERIMENT_TIMING_2026-04-03.md`
-- Upstream `llama.cpp` patch snapshots used by this project:
-  - `upstream-patches/0001-examples-add-native-split-draft-verify-workers-for-s.patch`
-  - `upstream-patches/0002-feat-add-stage-timing-instrumentation-and-split-vs-n.patch`
-- Upstream C++ source snapshots (for direct in-repo review):
-  - `upstream-src/llama.cpp/examples/spec-split-verify/spec-split-draft.cpp`
-  - `upstream-src/llama.cpp/examples/spec-split-verify/spec-split-verify.cpp`
-  - `upstream-src/llama.cpp/examples/speculative-simple/speculative-simple.cpp`
+WSL, Llama 3.2 Instruct 1B and 3B Q4_K_M, using the command above:
 
-## Run with custom models
-
-```bash
-DRAFT_MODEL=/abs/path/draft.gguf \
-VERIFY_MODEL=/abs/path/verify.gguf \
-PROMPT="Write one concise paragraph explaining speculative decoding." \
-N_MAX=4 MAX_OUTPUT_TOKENS=64 CTX_SIZE=512 \
-./run_model_demo.sh
+```text
+[verify-native][timing] round=21 draft=4 accept=4 reject=0 comm=124.039ms decode=118.204ms sample=0.580ms rollback=0.002ms
+[verify-native][timing] round=22 draft=4 accept=0 reject=1 comm=105.613ms decode=122.777ms sample=0.177ms rollback=0.024ms
+[verify-native] target stream fully emitted
+done: True committed tokens: 64
 ```
 
-Optional slot tuning for stable KV reuse across rounds:
-
-```bash
-DRAFT_SLOT_ID=0 VERIFY_SLOT_ID=0 ./run_model_demo.sh
-```
-
-## Cross-machine split
-
-When draft and verify are deployed on different machines, run the two servers independently and point workers to remote endpoints:
-
-```bash
-DRAFT_ENDPOINT=http://draft-host:8091 \
-VERIFY_ENDPOINT=http://verify-host:8092 \
-python -u draft_side.py
-
-DRAFT_ENDPOINT=http://draft-host:8091 \
-VERIFY_ENDPOINT=http://verify-host:8092 \
-python -u verify_side.py
-```
-
-## Notes
-
-- This is an engineering demo for split protocol and system integration.
-- `toy` mode is a whitespace simulation for fast protocol checks.
-- `model` mode uses token-id exchange through `/tokenize`, `/detokenize`, and `/completion` with deterministic greedy sampling (`temperature=0`, `top_k=1`).
-- See `SEPARATION_PLAN.md` for split design details and remaining gap to native in-process performance parity.
+For the phone-based version, see [Android–Windows Speculative Decoding](https://github.com/Doffin-azure/Android-Speculative-Inference). For desktop experiment records, see the [experiment index](EXPERIMENT_INDEX.md).
