@@ -55,8 +55,6 @@ done: True committed tokens: 64
 
 ## Android companion demo
 
-The [Android–Windows project](https://github.com/Doffin-azure/Android-Speculative-Inference#android-app-screenshot) runs drafting on the phone and verification on the PC. This screenshot shows the prompt and output from a separate run on an Android phone.
-
-<img src="https://raw.githubusercontent.com/Doffin-azure/Android-Speculative-Inference/main/docs/media/android-speculative-demo.png" alt="Android app showing a speculative decoding prompt and its generated output" width="380">
+The [Android–Windows project](https://github.com/Doffin-azure/Android-Speculative-Inference#android-app-screenshot) runs drafting on the phone and verification on the PC. Its README includes the interactive instructions and a real Android screenshot.
 
 For desktop experiment records, see the [experiment index](EXPERIMENT_INDEX.md).

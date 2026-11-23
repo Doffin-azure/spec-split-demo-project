@@ -13,8 +13,8 @@ LLAMA_ROOT="${LLAMA_ROOT:-$ROOT/../llama.cpp}"
 DRAFT_NATIVE_BIN="${DRAFT_NATIVE_BIN:-$LLAMA_ROOT/build/bin/llama-spec-split-draft}"
 VERIFY_NATIVE_BIN="${VERIFY_NATIVE_BIN:-$LLAMA_ROOT/build/bin/llama-spec-split-verify}"
 
-DRAFT_MODEL="${DRAFT_MODEL:-/Users/user/Code/Project/models-ms/qwen2.5-0.5b-instruct-q4_k_m.gguf}"
-VERIFY_MODEL="${VERIFY_MODEL:-/Users/user/Code/Project/models-ms/qwen2.5-1.5b-instruct-q4_k_m.gguf}"
+DRAFT_MODEL="${DRAFT_MODEL:?Set DRAFT_MODEL to a draft GGUF path}"
+VERIFY_MODEL="${VERIFY_MODEL:?Set VERIFY_MODEL to a target GGUF path}"
 
 CTX_SIZE="${CTX_SIZE:-512}"
 N_MAX="${N_MAX:-4}"

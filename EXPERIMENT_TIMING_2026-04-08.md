@@ -55,7 +55,6 @@ Changes:
 
 - run: `2026-04-08T10-22-52+08-00`
 - status: completed
-- output: [android_spec_split_app_output_2026-04-08T10-22-52+08-00.txt](/C:/Users/user/AndroidStudioProjects/MyApplication2/reference/spec-split-demo-project/experiments/2026-04-08/android_spec_split_app_output_2026-04-08T10-22-52+08-00.txt)
 
 Key metrics:
 
@@ -69,7 +68,6 @@ Key metrics:
 
 - run: `2026-04-08T10-26-16+08-00`
 - status: completed
-- output: [android_spec_split_app_output_2026-04-08T10-26-16+08-00.txt](/C:/Users/user/AndroidStudioProjects/MyApplication2/reference/spec-split-demo-project/experiments/2026-04-08/android_spec_split_app_output_2026-04-08T10-26-16+08-00.txt)
 
 Key metrics:
 
@@ -88,7 +86,6 @@ Interpretation:
 
 - run: `2026-04-08T10-28-35+08-00`
 - status: completed
-- output: [android_spec_split_app_output_2026-04-08T10-28-35+08-00.txt](/C:/Users/user/AndroidStudioProjects/MyApplication2/reference/spec-split-demo-project/experiments/2026-04-08/android_spec_split_app_output_2026-04-08T10-28-35+08-00.txt)
 
 Key metrics:
 
@@ -102,7 +99,6 @@ Key metrics:
 
 - run: `2026-04-08T10-31-13+08-00`
 - status: completed
-- output: [android_spec_split_app_output_2026-04-08T10-31-13+08-00.txt](/C:/Users/user/AndroidStudioProjects/MyApplication2/reference/spec-split-demo-project/experiments/2026-04-08/android_spec_split_app_output_2026-04-08T10-31-13+08-00.txt)
 
 Key metrics:
 

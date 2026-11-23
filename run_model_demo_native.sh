@@ -9,13 +9,12 @@ if [[ ! -d ".venv" ]]; then
 fi
 source .venv/bin/activate
 
-LLAMA_ROOT_DEFAULT="$(cd "$ROOT/../llama.cpp" && pwd)"
-LLAMA_ROOT="${LLAMA_ROOT:-$LLAMA_ROOT_DEFAULT}"
+LLAMA_ROOT="${LLAMA_ROOT:-$ROOT/../llama.cpp}"
 SERVER_BIN="${SERVER_BIN:-$LLAMA_ROOT/build/bin/llama-server}"
 VERIFY_NATIVE_BIN="${VERIFY_NATIVE_BIN:-$LLAMA_ROOT/build/bin/llama-spec-split-verify}"
 
-DRAFT_MODEL="${DRAFT_MODEL:-/Users/user/Code/Project/models-ms/qwen2.5-0.5b-instruct-q4_k_m.gguf}"
-VERIFY_MODEL="${VERIFY_MODEL:-/Users/user/Code/Project/models-ms/qwen2.5-1.5b-instruct-q4_k_m.gguf}"
+DRAFT_MODEL="${DRAFT_MODEL:?Set DRAFT_MODEL to a draft GGUF path}"
+VERIFY_MODEL="${VERIFY_MODEL:?Set VERIFY_MODEL to a target GGUF path}"
 
 DRAFT_PORT="${DRAFT_PORT:-8091}"
 CTX_SIZE="${CTX_SIZE:-512}"

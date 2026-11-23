@@ -6,3 +6,4 @@ shared/*.json
 shared/*.log
 shared/*.pid
 !shared/.gitkeep
+/experiments/
