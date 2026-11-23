@@ -53,4 +53,10 @@ WSL, Llama 3.2 Instruct 1B and 3B Q4_K_M, using the command above:
 done: True committed tokens: 64
 ```
 
-For the phone-based version, see [Android–Windows Speculative Decoding](https://github.com/Doffin-azure/Android-Speculative-Inference). For desktop experiment records, see the [experiment index](EXPERIMENT_INDEX.md).
+## Android companion demo
+
+The [Android–Windows project](https://github.com/Doffin-azure/Android-Speculative-Inference#android-app-screenshot) runs drafting on the phone and verification on the PC. This screenshot shows the prompt and output from a separate run on an Android phone.
+
+<img src="https://raw.githubusercontent.com/Doffin-azure/Android-Speculative-Inference/main/docs/media/android-speculative-demo.png" alt="Android app showing a speculative decoding prompt and its generated output" width="380">
+
+For desktop experiment records, see the [experiment index](EXPERIMENT_INDEX.md).
