@@ -40,7 +40,7 @@ python3 -c 'import json; s = json.load(open("shared/state.json")); print("done:"
 bash clean_demo.sh
 ```
 
-Each verifier log line reports how many tokens the draft proposed and how many the target accepted. `shared/decision.json` contains the latest verification decision.
+Each verifier log line reports how many tokens the draft proposed and how many the target accepted. `shared/decision.json` contains the latest verification decision. The generated `shared/document.md` is local to the run, and starting another run overwrites it.
 
 ### Recorded run
 
