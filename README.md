@@ -4,7 +4,7 @@ Run two real GGUF models on one computer. A draft worker proposes token IDs, and
 
 ## Run the demo
 
-Use Linux or WSL with Bash, Git, CMake, a C++ compiler, and Python 3 with `venv`. Run all commands from the root of this demo repository.
+Use Linux or WSL with Bash, `flock` (util-linux), Git, CMake, a C++ compiler, and Python 3 with `venv`. Run all commands from the root of this demo repository.
 
 Build the two workers from the [llama.cpp split example](https://github.com/Doffin-azure/llama-split-speculative.cpp/tree/c62f321b266b17bfd85b0080a02593f19f5380a7/examples/spec-split-verify):
 
@@ -40,7 +40,7 @@ python3 -c 'import json; s = json.load(open("shared/state.json")); print("done:"
 bash clean_demo.sh
 ```
 
-Each verifier log line reports how many tokens the draft proposed and how many the target accepted. `shared/decision.json` contains the latest verification decision. The generated `shared/document.md` is local to the run, and starting another run overwrites it.
+Each verifier log line reports how many tokens the draft proposed and how many the target accepted. `shared/decision.json` contains the latest verification decision. The generated `shared/document.md` is local to the run. Only one run can use a checkout at a time. Save any output you want to keep before starting the next run.
 
 ### Recorded run
 

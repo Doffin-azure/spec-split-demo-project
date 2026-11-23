@@ -6,7 +6,7 @@ setup:
 	./setup_env.sh
 
 init:
-	. .venv/bin/activate && python init_demo.py
+	. .venv/bin/activate && flock -n shared/run.lock python init_demo.py
 
 run:
 	./run_demo.sh

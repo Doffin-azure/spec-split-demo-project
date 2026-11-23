@@ -3,6 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+source "$ROOT/demo_lock.sh"
+lock_demo_run
 
 if [[ ! -d ".venv" ]]; then
   python3 -m venv .venv

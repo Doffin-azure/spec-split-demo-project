@@ -6,5 +6,6 @@ shared/*.json
 shared/*.log
 shared/*.pid
 /shared/document.md
+/shared/run.lock
 !shared/.gitkeep
 /experiments/
